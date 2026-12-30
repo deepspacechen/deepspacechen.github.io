@@ -1,0 +1,2 @@
+step=45 deg -> petals=8; angles=[0, 45, 90, 135, 180, 225, 270, 315]
+step=60 deg -> petals=6; angles=[0, 60, 120, 180, 240, 300]

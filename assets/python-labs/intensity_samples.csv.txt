@@ -1,0 +1,10 @@
+band,relative_intensity
+blue,0.42
+blue,0.44
+blue,0.43
+green,0.68
+green,0.70
+green,0.72
+red,0.58
+red,0.60
+red,0.62

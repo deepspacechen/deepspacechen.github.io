@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-label="45 and 60 degree rosettes">
+<rect width="720" height="360" rx="9" fill="#081421"/>
+<defs><radialGradient id="halo"><stop stop-color="#1b4156"/><stop offset="1" stop-color="#0b1726"/></radialGradient></defs>
+<text x="32" y="34" font-family="sans-serif" font-size="12" fill="#e6c89a" letter-spacing="2">01 / ROTATION STUDY</text>
+<circle cx="180" cy="174" r="108" fill="url(#halo)" stroke="#547083" stroke-width=".8"/>
+<circle cx="180" cy="174" r="96" fill="none" stroke="#8ba7b8" stroke-dasharray="2 6" stroke-width=".6"/>
+<polygon points="180.000,174.000 224.000,192.000 268.000,174.000 224.000,156.000" fill="#e6c294" fill-opacity=".09" stroke="#e6c294" stroke-width="1.4"/>
+<polygon points="180.000,174.000 198.385,217.841 242.225,236.225 223.841,192.385" fill="#e6c294" fill-opacity=".09" stroke="#e6c294" stroke-width="1.4"/>
+<polygon points="180.000,174.000 162.000,218.000 180.000,262.000 198.000,218.000" fill="#e6c294" fill-opacity=".09" stroke="#e6c294" stroke-width="1.4"/>
+<polygon points="180.000,174.000 136.159,192.385 117.775,236.225 161.615,217.841" fill="#e6c294" fill-opacity=".09" stroke="#e6c294" stroke-width="1.4"/>
+<polygon points="180.000,174.000 136.000,156.000 92.000,174.000 136.000,192.000" fill="#e6c294" fill-opacity=".09" stroke="#e6c294" stroke-width="1.4"/>
+<polygon points="180.000,174.000 161.615,130.159 117.775,111.775 136.159,155.615" fill="#e6c294" fill-opacity=".09" stroke="#e6c294" stroke-width="1.4"/>
+<polygon points="180.000,174.000 198.000,130.000 180.000,86.000 162.000,130.000" fill="#e6c294" fill-opacity=".09" stroke="#e6c294" stroke-width="1.4"/>
+<polygon points="180.000,174.000 223.841,155.615 242.225,111.775 198.385,130.159" fill="#e6c294" fill-opacity=".09" stroke="#e6c294" stroke-width="1.4"/>
+<circle cx="180" cy="174" r="3.4" fill="#f4d9a4"/>
+<text x="180" y="306" text-anchor="middle" font-family="sans-serif" font-size="23" fill="#f1e9dc">45° / 8 petals</text>
+<text x="180" y="328" text-anchor="middle" font-family="monospace" font-size="11" fill="#9eb8ca">360 / 45 = 8</text>
+<circle cx="540" cy="174" r="108" fill="url(#halo)" stroke="#547083" stroke-width=".8"/>
+<circle cx="540" cy="174" r="96" fill="none" stroke="#8ba7b8" stroke-dasharray="2 6" stroke-width=".6"/>
+<polygon points="540.000,174.000 584.000,192.000 628.000,174.000 584.000,156.000" fill="#9ad4d4" fill-opacity=".09" stroke="#9ad4d4" stroke-width="1.4"/>
+<polygon points="540.000,174.000 546.412,221.105 584.000,250.210 577.588,203.105" fill="#9ad4d4" fill-opacity=".09" stroke="#9ad4d4" stroke-width="1.4"/>
+<polygon points="540.000,174.000 502.412,203.105 496.000,250.210 533.588,221.105" fill="#9ad4d4" fill-opacity=".09" stroke="#9ad4d4" stroke-width="1.4"/>
+<polygon points="540.000,174.000 496.000,156.000 452.000,174.000 496.000,192.000" fill="#9ad4d4" fill-opacity=".09" stroke="#9ad4d4" stroke-width="1.4"/>
+<polygon points="540.000,174.000 533.588,126.895 496.000,97.790 502.412,144.895" fill="#9ad4d4" fill-opacity=".09" stroke="#9ad4d4" stroke-width="1.4"/>
+<polygon points="540.000,174.000 577.588,144.895 584.000,97.790 546.412,126.895" fill="#9ad4d4" fill-opacity=".09" stroke="#9ad4d4" stroke-width="1.4"/>
+<circle cx="540" cy="174" r="3.4" fill="#f4d9a4"/>
+<text x="540" y="306" text-anchor="middle" font-family="sans-serif" font-size="23" fill="#f1e9dc">60° / 6 petals</text>
+<text x="540" y="328" text-anchor="middle" font-family="monospace" font-size="11" fill="#9eb8ca">360 / 60 = 6</text>
+</svg>

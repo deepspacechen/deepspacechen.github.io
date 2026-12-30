@@ -1,0 +1,1 @@
+本次运行环境在 Python 启动时产生了与本项目无关的 spreadsheet runtime warmup 警告。各脚本和测试进程退出码为0；网页展示只引用程序自身 stdout 与 unittest 正常测试输出。

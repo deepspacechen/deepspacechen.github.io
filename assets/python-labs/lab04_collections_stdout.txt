@@ -1,0 +1,4 @@
+blue: n=3, mean=0.430, min=0.420, max=0.440
+green: n=3, mean=0.700, min=0.680, max=0.720
+red: n=3, mean=0.600, min=0.580, max=0.620
+all samples: n=9, mean=0.577

@@ -1,0 +1,51 @@
+"""课程实验四：组合数据类型——用列表和字典整理光强样例数据。
+CSV 数值为人为构造的编程输入，只用于验证数据处理，不是传感器测量。
+"""
+import csv
+import json
+from pathlib import Path
+from statistics import mean
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "results"
+
+
+def load_samples(path):
+    with Path(path).open(encoding="utf-8", newline="") as f:
+        rows = []
+        for row in csv.DictReader(f):
+            value = float(row["relative_intensity"])
+            if not 0 <= value <= 1:
+                raise ValueError("相对光强必须在 0 到 1 之间")
+            rows.append({"band": row["band"], "relative_intensity": value})
+    return rows
+
+
+def summarize(samples):
+    # 列表保存记录；字典按波段分组，每个键对应一个数值列表。
+    groups = {}
+    for sample in samples:
+        groups.setdefault(sample["band"], []).append(sample["relative_intensity"])
+    result = {}
+    for band, values in groups.items():
+        result[band] = {"count": len(values), "mean": round(mean(values), 3),
+                        "min": min(values), "max": max(values)}
+    return result
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    samples = load_samples(ROOT / "data" / "intensity_samples.csv")
+    summary = summarize(samples)
+    for band, item in summary.items():
+        print(f"{band}: n={item['count']}, mean={item['mean']:.3f}, "
+              f"min={item['min']:.3f}, max={item['max']:.3f}")
+    print(f"all samples: n={len(samples)}, mean={mean([r['relative_intensity'] for r in samples]):.3f}")
+    (OUT / "lab04.json").write_text(json.dumps({"synthetic": True, "samples": samples,
+        "summary": summary, "total_count": len(samples),
+        "overall_mean": round(mean([r["relative_intensity"] for r in samples]), 3)},
+        ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

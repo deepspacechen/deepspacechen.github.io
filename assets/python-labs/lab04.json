@@ -1,0 +1,63 @@
+{
+  "synthetic": true,
+  "samples": [
+    {
+      "band": "blue",
+      "relative_intensity": 0.42
+    },
+    {
+      "band": "blue",
+      "relative_intensity": 0.44
+    },
+    {
+      "band": "blue",
+      "relative_intensity": 0.43
+    },
+    {
+      "band": "green",
+      "relative_intensity": 0.68
+    },
+    {
+      "band": "green",
+      "relative_intensity": 0.7
+    },
+    {
+      "band": "green",
+      "relative_intensity": 0.72
+    },
+    {
+      "band": "red",
+      "relative_intensity": 0.58
+    },
+    {
+      "band": "red",
+      "relative_intensity": 0.6
+    },
+    {
+      "band": "red",
+      "relative_intensity": 0.62
+    }
+  ],
+  "summary": {
+    "blue": {
+      "count": 3,
+      "mean": 0.43,
+      "min": 0.42,
+      "max": 0.44
+    },
+    "green": {
+      "count": 3,
+      "mean": 0.7,
+      "min": 0.68,
+      "max": 0.72
+    },
+    "red": {
+      "count": 3,
+      "mean": 0.6,
+      "min": 0.58,
+      "max": 0.62
+    }
+  },
+  "total_count": 9,
+  "overall_mean": 0.577
+}

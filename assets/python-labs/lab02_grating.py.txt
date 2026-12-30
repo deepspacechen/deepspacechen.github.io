@@ -1,0 +1,41 @@
+"""课程实验二：分支与循环——光栅衍射的可行阶次和边界。
+采用理想正入射模型，计算结果用于验证程序分支，不代表实测。
+"""
+import math
+import json
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent / "results"
+
+
+def diffraction_order(wavelength_nm, grating_nm, order):
+    """d sin(theta) = m lambda，返回理想模型判定与角度。"""
+    if wavelength_nm <= 0 or grating_nm <= 0 or not isinstance(order, int):
+        raise ValueError("波长、光栅周期须为正数，阶次须为整数")
+    ratio = order * wavelength_nm / grating_nm
+    if abs(ratio) > 1 + 1e-12:
+        return {"order": order, "ratio": ratio, "state": "不存在传播级", "angle_deg": None}
+    elif math.isclose(abs(ratio), 1, rel_tol=0, abs_tol=1e-12):
+        return {"order": order, "ratio": ratio, "state": "掠射边界", "angle_deg": math.copysign(90.0, ratio)}
+    else:
+        return {"order": order, "ratio": ratio, "state": "存在传播级",
+                "angle_deg": round(math.degrees(math.asin(ratio)), 2)}
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    cases = []
+    for wavelength in (500, 650):
+        rows = []
+        for order in range(4):
+            row = diffraction_order(wavelength, 1000, order)
+            rows.append(row)
+            angle = "—" if row["angle_deg"] is None else f"{row['angle_deg']:.2f} deg"
+            print(f"lambda={wavelength} nm, d=1000 nm, m={order}, "
+                  f"m*lambda/d={row['ratio']:.2f} -> {row['state']} {angle}")
+        cases.append({"wavelength_nm": wavelength, "grating_nm": 1000, "orders": rows})
+    (OUT / "lab02.json").write_text(json.dumps(cases, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

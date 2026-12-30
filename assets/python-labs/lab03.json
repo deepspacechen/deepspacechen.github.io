@@ -1,0 +1,20 @@
+[
+  {
+    "wavelength_nm": 450,
+    "screen_m": 1.0,
+    "slit_mm": 0.3,
+    "spacing_mm": 1.5000000000000002
+  },
+  {
+    "wavelength_nm": 550,
+    "screen_m": 1.0,
+    "slit_mm": 0.3,
+    "spacing_mm": 1.8333333333333335
+  },
+  {
+    "wavelength_nm": 650,
+    "screen_m": 1.0,
+    "slit_mm": 0.3,
+    "spacing_mm": 2.166666666666667
+  }
+]

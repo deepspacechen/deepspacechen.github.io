@@ -1,0 +1,61 @@
+"""课程实验一：基本语法元素——用角度、坐标与循环生成旋转花纹。
+仅使用 Python 标准库，输出 SVG 图形与 JSON 计算记录。
+"""
+import math
+import json
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent / "results"
+
+
+def rosette(step_degrees):
+    """返回每个花瓣的四个顶点及对应角度。"""
+    if not isinstance(step_degrees, int) or step_degrees <= 0 or 360 % step_degrees:
+        raise ValueError("角度步长须为 360 的正整数约数")
+    petals = []
+    for angle in range(0, 360, step_degrees):
+        a = math.radians(angle)
+        # 沿半径方向和垂直方向确定菱形花瓣的四个顶点。
+        ux, uy = math.cos(a), math.sin(a)
+        vx, vy = -uy, ux
+        points = [(0, 0), (44*ux+18*vx, 44*uy+18*vy),
+                  (88*ux, 88*uy), (44*ux-18*vx, 44*uy-18*vy)]
+        petals.append({"angle": angle, "points": points})
+    return petals
+
+
+def make_svg(cases):
+    """把真实计算坐标写入 SVG；无需 turtle 窗口或第三方库。"""
+    lines = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-label="45 and 60 degree rosettes">',
+             '<rect width="720" height="360" rx="9" fill="#081421"/>',
+             '<defs><radialGradient id="halo"><stop stop-color="#1b4156"/><stop offset="1" stop-color="#0b1726"/></radialGradient></defs>',
+             '<text x="32" y="34" font-family="sans-serif" font-size="12" fill="#e6c89a" letter-spacing="2">01 / ROTATION STUDY</text>']
+    for i, case in enumerate(cases):
+        cx, cy = 180 + 360*i, 174
+        lines += [f'<circle cx="{cx}" cy="{cy}" r="108" fill="url(#halo)" stroke="#547083" stroke-width=".8"/>',
+                  f'<circle cx="{cx}" cy="{cy}" r="96" fill="none" stroke="#8ba7b8" stroke-dasharray="2 6" stroke-width=".6"/>']
+        for petal in case["petals"]:
+            pts = " ".join(f"{cx+x:.3f},{cy+y:.3f}" for x,y in petal["points"])
+            color = "#e6c294" if i==0 else "#9ad4d4"
+            lines.append(f'<polygon points="{pts}" fill="{color}" fill-opacity=".09" stroke="{color}" stroke-width="1.4"/>')
+        lines.append(f'<circle cx="{cx}" cy="{cy}" r="3.4" fill="#f4d9a4"/>')
+        lines.append(f'<text x="{cx}" y="306" text-anchor="middle" font-family="sans-serif" font-size="23" fill="#f1e9dc">{case["step_deg"]}° / {case["count"]} petals</text>')
+        lines.append(f'<text x="{cx}" y="328" text-anchor="middle" font-family="monospace" font-size="11" fill="#9eb8ca">360 / {case["step_deg"]} = {case["count"]}</text>')
+    lines.append('</svg>')
+    return "\n".join(lines)
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    cases = []
+    for step in (45, 60):
+        petals = rosette(step)
+        cases.append({"step_deg": step, "count": len(petals),
+                      "angles_deg": [p["angle"] for p in petals], "petals": petals})
+        print(f"step={step} deg -> petals={len(petals)}; angles={cases[-1]['angles_deg']}")
+    (OUT / "rosette.svg").write_text(make_svg(cases), encoding="utf-8")
+    (OUT / "lab01.json").write_text(json.dumps(cases, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,24 @@
+"""运行四项课程实验并保留实际 stdout；随后执行自动测试。"""
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+RESULTS = ROOT / "results"
+RESULTS.mkdir(exist_ok=True)
+
+for name in ("lab01_rosette.py", "lab02_grating.py", "lab03_fringe.py", "lab04_collections.py"):
+    proc = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / name)],
+                          cwd=ROOT, capture_output=True, encoding="utf-8")
+    (RESULTS / (Path(name).stem + "_stdout.txt")).write_text(
+        proc.stdout + proc.stderr, encoding="utf-8")
+    print(f"\n=== {name} ===\n{proc.stdout}", end="")
+    if proc.returncode:
+        print(proc.stderr, file=sys.stderr)
+        raise SystemExit(proc.returncode)
+
+proc = subprocess.run([sys.executable, "-X", "utf8", "-m", "unittest", "-v", "test_labs"],
+                      cwd=ROOT, capture_output=True, encoding="utf-8")
+(RESULTS / "unittest.txt").write_text(proc.stdout + proc.stderr, encoding="utf-8")
+print(proc.stdout + proc.stderr)
+raise SystemExit(proc.returncode)

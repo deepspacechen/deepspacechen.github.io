@@ -1,0 +1,8 @@
+lambda=500 nm, d=1000 nm, m=0, m*lambda/d=0.00 -> 存在传播级 0.00 deg
+lambda=500 nm, d=1000 nm, m=1, m*lambda/d=0.50 -> 存在传播级 30.00 deg
+lambda=500 nm, d=1000 nm, m=2, m*lambda/d=1.00 -> 掠射边界 90.00 deg
+lambda=500 nm, d=1000 nm, m=3, m*lambda/d=1.50 -> 不存在传播级 —
+lambda=650 nm, d=1000 nm, m=0, m*lambda/d=0.00 -> 存在传播级 0.00 deg
+lambda=650 nm, d=1000 nm, m=1, m*lambda/d=0.65 -> 存在传播级 40.54 deg
+lambda=650 nm, d=1000 nm, m=2, m*lambda/d=1.30 -> 不存在传播级 —
+lambda=650 nm, d=1000 nm, m=3, m*lambda/d=1.95 -> 不存在传播级 —

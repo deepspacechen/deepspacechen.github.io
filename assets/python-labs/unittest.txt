@@ -1,0 +1,17 @@
+test_collections (test_labs.LabTests.test_collections) ... ok
+test_fringe_invalid (test_labs.LabTests.test_fringe_invalid) ... ok
+test_fringe_scaling (test_labs.LabTests.test_fringe_scaling) ... ok
+test_fringe_values (test_labs.LabTests.test_fringe_values) ... ok
+test_grating_boundary (test_labs.LabTests.test_grating_boundary) ... ok
+test_grating_invalid (test_labs.LabTests.test_grating_invalid) ... ok
+test_grating_missing (test_labs.LabTests.test_grating_missing) ... ok
+test_grating_normal (test_labs.LabTests.test_grating_normal) ... ok
+test_invalid_samples (test_labs.LabTests.test_invalid_samples) ... ok
+test_rosette_45 (test_labs.LabTests.test_rosette_45) ... ok
+test_rosette_60 (test_labs.LabTests.test_rosette_60) ... ok
+test_rosette_invalid (test_labs.LabTests.test_rosette_invalid) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.042s
+
+OK
