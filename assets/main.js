@@ -26,6 +26,40 @@ function initOrbit(){
     {r:1.38,tilt:.52,az:.95,color:[134,200,204],opacity:.57},
     {r:1.94,tilt:1.29,az:.30,color:[101,146,162],opacity:.30}
   ];
+  // A synthetic planet, not an Earth map: continuous 3-D noise sampled on a unit sphere.
+  const globe=document.createElement("canvas"),N=224,TW=384,TH=192;
+  globe.width=globe.height=N;const gc=globe.getContext("2d"),pixels=gc.createImageData(N,N);
+  const tex=new Float32Array(TW*TH*2),normals=[];
+  const fract=v=>v-Math.floor(v);
+  function hash(x,y,z){return fract(Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453)}
+  function noise(x,y,z){
+    const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z),sx=fract(x),sy=fract(y),sz=fract(z);
+    const u=sx*sx*(3-2*sx),v=sy*sy*(3-2*sy),w=sz*sz*(3-2*sz),lerp=(a,b,t)=>a+(b-a)*t;
+    return lerp(lerp(lerp(hash(ix,iy,iz),hash(ix+1,iy,iz),u),lerp(hash(ix,iy+1,iz),hash(ix+1,iy+1,iz),u),v),lerp(lerp(hash(ix,iy,iz+1),hash(ix+1,iy,iz+1),u),lerp(hash(ix,iy+1,iz+1),hash(ix+1,iy+1,iz+1),u),v),w);
+  }
+  for(let j=0;j<TH;j++)for(let i=0;i<TW;i++){
+    let a=i/TW*Math.PI*2,b=(j/(TH-1)-.5)*Math.PI,px=Math.cos(b)*Math.cos(a),py=Math.sin(b),pz=Math.cos(b)*Math.sin(a);
+    let n=0,cloud=0;
+    for(let k=0;k<5;k++){const scale=2.5*2**k,weight=.53**k;n+=noise(px*scale+22,py*scale-11,pz*scale+9)*weight;cloud+=noise(px*scale+5,py*scale+33,pz*scale-3)*weight}
+    let idx=(j*TW+i)*2;tex[idx]=n/1.99;tex[idx+1]=cloud/1.99;
+  }
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){let nx=(i+.5-N/2)/(N/2),ny=(j+.5-N/2)/(N/2),r2=nx*nx+ny*ny;if(r2<1){let z=Math.sqrt(1-r2);normals.push([4*(j*N+i),nx,ny,z,Math.min(1,(1-Math.sqrt(r2))*N/2)])}}
+  let lastSurface=[99,99,99];
+  function sphere(a,b,spin){
+    if(Math.abs(a-lastSurface[0])<.015&&Math.abs(b-lastSurface[1])<.015&&Math.abs(spin-lastSurface[2])<.014)return;
+    lastSurface=[a,b,spin];
+    let ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),p=pixels.data;
+    for(const [idx,nx,ny,nz,alpha] of normals){
+      // Inverse camera rotation: matching the project() transformation exactly.
+      let Y=ny*cb+nz*sb,Z=-ny*sb+nz*cb,X=nx*ca-Z*sa,Z2=nx*sa+Z*ca;
+      let u=((Math.atan2(Z2,X)+spin)/(Math.PI*2)+2)%1,v=Math.asin(Math.max(-1,Math.min(1,Y)))/Math.PI+.5;
+      let ti=(Math.min(TH-1,Math.max(0,Math.floor(v*TH)))*TW+Math.floor(u*TW))*2,land=tex[ti],cloud=tex[ti+1];
+      let continental=clamp((land-.47)*6,0,1),wisps=clamp((cloud-.56)*5,0,.66);
+      let shade=.20+.80*clamp(-.60*nx-.48*ny+.64*nz,0,1),rim=(1-nz)**4;
+      let br=18+continental*57+wisps*44,bg=48+continental*49+wisps*47,bb=70+continental*38+wisps*46;
+      p[idx]=clamp(br*shade+rim*27,0,255);p[idx+1]=clamp(bg*shade+rim*58,0,255);p[idx+2]=clamp(bb*shade+rim*72,0,255);p[idx+3]=alpha*255;
+    }gc.putImageData(pixels,0,0);
+  }
   function size(){
     const b=canvas.getBoundingClientRect();
     W=Math.max(1,b.width); H=Math.max(1,b.height);
@@ -41,8 +75,12 @@ function initOrbit(){
   function draw(){
     if(W<2||H<2)return;
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-    const cx=W*.5,cy=H*.5,R=Math.min(W,H)*.237;
-    const viewA=.27+x*.52,viewB=-.1+y*.36;
+    const cx=W*.5+x*Math.min(W,H)*.043,cy=H*.5+y*Math.min(W,H)*.043,R=Math.min(W,H)*.218;
+    // Screen x/y and the projected near hemisphere move in the same direction.
+    // A positive pitch rotates a near point upward in this y-down canvas, hence -y.
+    const viewA=.27+x*.52,viewB=-.10-y*.43;
+    canvas.dataset.centerX=cx.toFixed(2);canvas.dataset.centerY=cy.toFixed(2);
+    canvas.dataset.yaw=viewA.toFixed(4);canvas.dataset.pitch=viewB.toFixed(4);
     function project(p){const q=rotate(p,viewA,viewB);return [cx+q[0]*R,cy+q[1]*R,q[2]];}
     function ringPoint(def,a){
       const X=def.r*Math.cos(a),Y=def.r*Math.sin(a)*Math.cos(def.tilt),Z=def.r*Math.sin(a)*Math.sin(def.tilt);
@@ -76,8 +114,8 @@ function initOrbit(){
       for(const def of ringDefs){
         const [r,g,b]=def.color;
         ctx.lineWidth=def.r===1.58?1.25:.8;
-        for(let i=0;i<240;i++){
-          const a=i*Math.PI/120,beta=(i+1)*Math.PI/120;
+        for(let i=0;i<180;i++){
+          const a=i*Math.PI/90,beta=(i+1)*Math.PI/90;
           const p=project(ringPoint(def,a)),q=project(ringPoint(def,beta));
           const z=(p[2]+q[2])/2;
           if((z>=0)!==front)continue;
@@ -88,9 +126,8 @@ function initOrbit(){
     }
     drawRings(false);
     ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
-    const planet=ctx.createRadialGradient(cx-R*.51,cy-R*.59,0,cx+R*.16,cy+R*.18,R*1.45);
-    planet.addColorStop(0,"#526f7b");planet.addColorStop(.28,"#2d495a");planet.addColorStop(.65,"#172b3a");planet.addColorStop(1,"#0b141f");
-    ctx.fillStyle=planet;ctx.fillRect(cx-R,cy-R,R*2,R*2);
+    sphere(viewA,viewB,t*.055);
+    ctx.drawImage(globe,cx-R,cy-R,2*R,2*R);
     // 光照球体经纬线，仅绘制朝向观测者的部分。
     function sphereLine(fn,opacity){
       let prev=null;
@@ -107,16 +144,12 @@ function initOrbit(){
     const phi=t*.085;
     for(let i=0;i<12;i++){
       const a=i*Math.PI/6+phi;
-      sphereLine(v=>[Math.cos(a)*Math.sin(v),Math.cos(v),Math.sin(a)*Math.sin(v)],.28);
+      sphereLine(v=>[Math.cos(a)*Math.sin(v),Math.cos(v),Math.sin(a)*Math.sin(v)],.18);
     }
     for(let i=-4;i<=4;i++){
       const a=i*Math.PI/12;
-      sphereLine(v=>[Math.cos(a)*Math.cos(v+phi),Math.sin(a),Math.cos(a)*Math.sin(v+phi)],.25);
+      sphereLine(v=>[Math.cos(a)*Math.cos(v+phi),Math.sin(a),Math.cos(a)*Math.sin(v+phi)],.16);
     }
-    const beam=ctx.createLinearGradient(cx-R,cy+R*.46,cx+R,cy-R*.58);
-    beam.addColorStop(0,"rgba(199,179,137,0)");beam.addColorStop(.52,"rgba(241,218,169,.55)");beam.addColorStop(1,"rgba(225,198,155,0)");
-    ctx.strokeStyle=beam;ctx.lineWidth=1.3;
-    ctx.beginPath();ctx.moveTo(cx-R,cy+R*.46);ctx.bezierCurveTo(cx-R*.3,cy+R*.14,cx+R*.2,cy-R*.05,cx+R,cy-R*.58);ctx.stroke();
     ctx.restore();
     ctx.strokeStyle="rgba(159,203,209,.55)";ctx.lineWidth=.85;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();
     // 边缘受光与深空中的小型轨道卫星。
@@ -135,9 +168,9 @@ function initOrbit(){
     }
     // 小型科学图版标注，不遮挡主体。
     ctx.font=`${W<350?8:10}px monospace`;ctx.fillStyle="#98b1bd";
-    ctx.textAlign="left";ctx.fillText("φ / ORBITAL FIELD",12,16);
-    ctx.textAlign="right";ctx.fillText("01 · PHOTON",W-12,H-12);
-    status.textContent=`θ ${x>=0?"+":"−"}${String(Math.round(Math.abs(x)*32)).padStart(2,"0")}°`;
+    ctx.textAlign="left";ctx.fillText("VIEW / XYZ",12,16);
+    ctx.textAlign="right";ctx.fillText("SPACE · LIGHT",W-12,H-12);
+    status.textContent=`水平 ${x>=0?"+":"−"}${Math.round(Math.abs(x)*30)}° / 俯仰 ${y<=0?"+":"−"}${Math.round(Math.abs(y)*25)}°`;
   }
   function step(now){
     frame=0;
@@ -160,13 +193,14 @@ function initOrbit(){
   }
   function aim(a,b){
     targetX=clamp(a,-1,1);targetY=clamp(b,-1,1);
-    if(paused){x=targetX;y=targetY;draw();}
+    if(paused||motion.matches){x=targetX;y=targetY;draw();}
   }
   canvas.addEventListener("pointermove",e=>{
     const r=canvas.getBoundingClientRect();
     aim((e.clientX-r.left)/r.width*2-1,(e.clientY-r.top)/r.height*2-1);
   });
   canvas.addEventListener("pointerleave",()=>aim(0,0));
+  canvas.addEventListener("pointercancel",()=>aim(0,0));
   canvas.addEventListener("keydown",e=>{
     const dirs={ArrowLeft:[-.22,0],ArrowRight:[.22,0],ArrowUp:[0,-.22],ArrowDown:[0,.22]};
     if(dirs[e.key]){e.preventDefault();aim(targetX+dirs[e.key][0],targetY+dirs[e.key][1]);}
@@ -178,6 +212,7 @@ function initOrbit(){
   if("ResizeObserver" in window)new ResizeObserver(size).observe(canvas);else window.addEventListener("resize",size);
   if("IntersectionObserver" in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)start();else if(frame){cancelAnimationFrame(frame);frame=0;}},{threshold:.02}).observe(canvas);
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0;}else start();});
+  $("#orbit-reset")?.addEventListener("click",()=>aim(0,0));
   size();updateBtn();start();
 }
 
